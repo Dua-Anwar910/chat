@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatting app</title>
+    <link rel="stylesheet" 
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1 class="title">dChat 💬</h1>
+    <div class="main">
+        
+        <div class="name">
+
+            <span><i class="far fa-user"></i></span>
+        <input type="text" class="name-input" id="name-input" value="user name" >
+        </div>
+        <ul class="message-cointainer" id="message-cointainer">
+            <li class="message-left">
+                <p class="message">
+                    <span> </span>
+                </p>
+            </li>
+
+            <li class="message-right">
+                <p class="message">
+                    <span></span>
+                </p>
+            </li>
+        </ul>
+        <form  class="message-form" id="message-form">
+            <input type="text" name="message" id="message-input" class="message-input" placeholder="type your message">
+            <div class="v-divider"></div>
+            <button type="submit" class="send-button">Send <span><i class="fas fa-paper-plane"></i></span></button>
+        </form>
+        <h3 class="clients-total" id="clients-total">total clients:24</h3>
+        </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script>
+        var socket = io();
+        const clients = document.getElementById("clients-total")
+        // const div= document.querySelector('.main')
+        // const btn = document.querySelector("button")
+        // let inp = document.querySelector('#txt')
+        // btn.addEventListener('click',(e)=>{
+        //     e.preventDefault()
+        //     socket.on('message',(msg)=>{
+        //     const span = document.createElement('p');
+        //     span.classList.add('dark')
+        //     span.innerText= msg; 
+        //     div.appendChild(span)
+        //     });
+// });
+ 
+socket.on('clients-total',(data)=>{
+    clients.innerText = `Total users: ${data}`;
+  // let inputvalue = inp.value;
+
+        // socket.emit('message',inputvalue);
+        //  inp.value = "";
+        
+        })
+
+        const messageCointainer = document.getElementById("message-cointainer")
+        const nameInput = document.getElementById("name-input")
+        const messageForm = document.getElementById("message-form")
+        const messageInput = document.getElementById("message-input")
+    
+messageForm.addEventListener("submit",(e)=>{
+    e.preventDefault()
+    sendmessage();
+})
+function sendmessage(){
+    if (messageInput.value === '') return
+    const data ={
+        name: nameInput.value,
+        message: messageInput.value,
+        datetime: new Date(),
+    }
+    socket.emit('message',data)
+    addMsgtoUi(true,data)
+    messageInput.value = ''
+}
+socket.on('chat-message', (data)=>{
+    // console.log(data);
+    addMsgtoUi(false,data)
+    
+})
+function addMsgtoUi(isOwnMsg,data){
+const element = `
+<li class="${isOwnMsg ? "message-right" : "message-left"}">
+                <p class="message">
+                    ${data.message}
+                    <span>${data.name} 👉🏼 ${moment(data.datetime).fromNow()} </span>
+                </p>
+            </li>
+`
+messageCointainer.innerHTML += element
+scrollToBottom()
+}
+function scrollToBottom(){
+    messageCointainer.scrollTo(0, messageCointainer.scrollHeight)
+}
+    </script>
+</body>
+</html>
