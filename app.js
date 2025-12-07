@@ -1,6 +1,7 @@
 const { log } = require('console');
 const express = require('express');
 const app = express();
+const PORT = process.env.PORT || 3000;
 const http = require('http');
 const server = http.createServer(app);
 const {Server} = require('socket.io');
@@ -43,7 +44,7 @@ io.emit('message',msg)
 })
 });
 
-server.listen(3000,()=>{
+server.listen(PORT,()=>{
 console.log("hogia connect");
 
 })
